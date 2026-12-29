@@ -1,0 +1,73 @@
+name: NOCT Web Build and Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lib/**'
+      - 'web/**'
+      - 'assets/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'firebase.json'
+      - '.github/workflows/build-web.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.6'
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Verify app version consistency
+        run: python3 tool/verify_app_version.py
+
+      - name: Analyze source
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build Flutter Web
+        env:
+          NOCT_FIREBASE_API_KEY: ${{ secrets.NOCT_FIREBASE_API_KEY }}
+          NOCT_FIREBASE_WEB_APP_ID: ${{ secrets.NOCT_FIREBASE_WEB_APP_ID }}
+          NOCT_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NOCT_FIREBASE_MESSAGING_SENDER_ID }}
+          NOCT_FIREBASE_PROJECT_ID: ${{ secrets.NOCT_FIREBASE_PROJECT_ID }}
+          NOCT_FIREBASE_AUTH_DOMAIN: ${{ secrets.NOCT_FIREBASE_AUTH_DOMAIN }}
+        run: |
+          flutter build web --release \
+            --dart-define=NOCT_FIREBASE_API_KEY="$NOCT_FIREBASE_API_KEY" \
+            --dart-define=NOCT_FIREBASE_WEB_APP_ID="$NOCT_FIREBASE_WEB_APP_ID" \
+            --dart-define=NOCT_FIREBASE_MESSAGING_SENDER_ID="$NOCT_FIREBASE_MESSAGING_SENDER_ID" \
+            --dart-define=NOCT_FIREBASE_PROJECT_ID="$NOCT_FIREBASE_PROJECT_ID" \
+            --dart-define=NOCT_FIREBASE_AUTH_DOMAIN="$NOCT_FIREBASE_AUTH_DOMAIN"
+
+      - name: Upload Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noct-web
+          path: build/web
+          if-no-files-found: error
+
+      - name: Deploy Firebase Hosting when token is configured
+        env:
+          FIREBASE_TOKEN: ${{ secrets.NOCT_FIREBASE_TOKEN }}
+          PROJECT_ID: ${{ secrets.NOCT_FIREBASE_PROJECT_ID }}
+        run: |
+          if [ -z "$FIREBASE_TOKEN" ]; then
+            echo "NOCT_FIREBASE_TOKEN belum diisi; Web hanya diunggah sebagai artifact noct-web."
+            exit 0
+          fi
+          npx --yes firebase-tools deploy --only hosting --project "$PROJECT_ID" --token "$FIREBASE_TOKEN"

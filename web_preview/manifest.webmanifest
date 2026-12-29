@@ -1,0 +1,10 @@
+{
+  "name": "NOCT",
+  "short_name": "NOCT",
+  "description": "Satu ruang untuk olahraga dan belajar.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#702b3b",
+  "icons": [{"src":"assets/noct.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

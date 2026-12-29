@@ -1,0 +1,4 @@
+storeFile=app/noct-release.jks
+storePassword=GANTI_DENGAN_PASSWORD
+keyAlias=noct-release
+keyPassword=GANTI_DENGAN_PASSWORD

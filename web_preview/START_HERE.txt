@@ -1,0 +1,15 @@
+NOCT WEB PREVIEW
+
+Windows:
+1. Ekstrak ZIP.
+2. Klik dua kali run_preview.bat.
+3. Buka http://localhost:8080.
+
+Mobile:
+- Jalankan server di komputer dan pastikan ponsel berada di jaringan yang sama.
+- Untuk instal PWA, hosting harus melalui HTTPS atau localhost.
+
+STATUS:
+Ini PWA frontend pratinjau. Bukan web produksi, belum ada autentikasi Firebase,
+bank soal live, ujian resmi, monitoring real-time, maupun sinkronisasi akun.
+Folder ini tidak memuat APK.
